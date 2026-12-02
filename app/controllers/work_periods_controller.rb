@@ -84,6 +84,7 @@ class WorkPeriodsController < ApplicationController
       @work_period.files.attach(uploaded_files) if uploaded_files.any?
       if @work_period.save
         purge_removed_files
+        @work_period.reminder.update(completed: true) if params[:complete_reminder] == "1" && @work_period.reminder
         # format.html { redirect_to @work_period, notice: "Work period was successfully updated." }
         format.html { redirect_to task_path(@work_period.task_id), notice: "Work period was successfully updated." }
         format.json { render :show, status: :ok, location: @work_period }
