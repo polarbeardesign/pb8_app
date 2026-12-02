@@ -6,7 +6,7 @@
 			<div id="reminders">
 				<% @task.reminders.sorted.active.each do |reminder| %>
 					<%#= content_tag_for :div, reminder do %>
-						<li><%= link_to reminder.title, reminder_path(reminder) %> - <%= reminder.due.strftime("%b %d, %Y") %></li>
+						<li><%= link_to reminder.title, reminder_path(reminder) %><% if reminder.due %> - <%= reminder.due.strftime("%b %d, %Y") %><% end %></li>
 					<%# end %>
 				<% end %>
 			</div>
