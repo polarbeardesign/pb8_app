@@ -14,6 +14,7 @@ class RemindersController < ApplicationController
     open = Reminder.active.includes(task: :customer).by_importance.to_a
     @quadrants = open.group_by(&:quadrant)
     @total = open.size
+    @done_reminders = Reminder.recently_done
   end
 
   # GET /reminders/1 or /reminders/1.json

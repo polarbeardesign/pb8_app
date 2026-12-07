@@ -162,6 +162,18 @@ class RemindersControllerTest < ActionDispatch::IntegrationTest
     assert_equal 9, @reminder.reload.importance
   end
 
+  test "matrix lists recently completed reminders and reopening returns to the matrix" do
+    @reminder.update!(completed: true)
+    get matrix_reminders_url
+    assert_select "h2", text: "Recently completed"
+    assert_select "a.line-through[href='#{reminder_path(@reminder)}']"
+    assert_select "input[name='inline'][value='matrix']"
+
+    patch reminder_url(@reminder), params: { inline: "matrix", reminder: { completed: "0" } }
+    assert_redirected_to matrix_reminders_url
+    assert_not @reminder.reload.completed?
+  end
+
   test "inline priority change on the list returns to the list" do
     patch reminder_url(@reminder), params: { inline: "list", reminder: { importance: 3 } }
     assert_redirected_to reminders_url
@@ -247,7 +259,7 @@ class RemindersControllerTest < ActionDispatch::IntegrationTest
     assert_select "#quadrant_schedule li", text: /Plan me/
     assert_select "#quadrant_delegate li", text: /Quick one/
     assert_select "#quadrant_eliminate li", text: /Someday/
-    assert_select "li", text: /Already done/, count: 0
+    assert_select "section[id^=quadrant_] li", text: /Already done/, count: 0
     assert_select "#quadrant_do li a[href='#{reminder_path(Reminder.find_by(title: "Do me now"))}']"
   end
 

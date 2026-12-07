@@ -60,16 +60,5 @@
     <p class="text-center my-10">Nothing to do. 🎉</p>
   <% end %>
 
-  <% if @done_reminders.any? %>
-    <h2 class="text-lg font-bold pb-1 mb-3 mt-10 border-b border-gray-200 dark:border-gray-700">Recently completed</h2>
-    <ul class="text-sm space-y-1 list-none">
-      <% @done_reminders.each do |reminder| %>
-        <li class="flex items-center gap-2 text-gray-500">
-          <%= render "toggle", reminder: reminder %>
-          <%= link_to reminder.title, reminder_path(reminder), class: "hover:underline line-through" %>
-          <span class="text-xs"><%= reminder.updated_at.strftime("%b %-d") %></span>
-        </li>
-      <% end %>
-    </ul>
-  <% end %>
+  <%= render "done", reminders: @done_reminders, inline: "list" %>
 </div>
