@@ -1,0 +1,5 @@
+<%# locals: (spent:, est:, height: "h-2") %>
+<% pct = est.positive? ? [ (spent / est * 100).round, 100 ].min : 0 %>
+<div class="<%= height %> rounded-full bg-gray-200 dark:bg-gray-700 overflow-hidden" role="progressbar" aria-label="Time spent of estimate" aria-valuenow="<%= pct %>" aria-valuemin="0" aria-valuemax="100">
+  <div class="h-full rounded-full <%= spent > est ? "bg-red-500" : (pct >= 80 ? "bg-amber-500" : "bg-green-500") %>" style="width: <%= pct %>%"></div>
+</div>
