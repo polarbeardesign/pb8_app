@@ -11,7 +11,7 @@ class RemindersController < ApplicationController
 
   # GET /reminders/matrix
   def matrix
-    open = Reminder.active.includes(task: :customer).by_importance.to_a
+    open = Reminder.active.includes(:work_periods, task: :customer).by_importance.to_a
     @quadrants = open.group_by(&:quadrant)
     @total = open.size
     @done_reminders = Reminder.recently_done

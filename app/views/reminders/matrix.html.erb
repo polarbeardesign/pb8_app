@@ -8,6 +8,16 @@
     delegate:   [ "Quick wins / delegate", "Not important · Urgent", "bg-amber-50 border-amber-200 dark:bg-amber-900/20 dark:border-amber-800" ],
     eliminate:  [ "Later / drop", "Not important · Not urgent", "bg-gray-50 border-gray-200 dark:bg-slate-800 dark:border-gray-700" ]
   }
+
+  # [estimated count, total estimate, time remaining]. Only estimated reminders count;
+  # running over on one doesn't reduce what's left on the others.
+  time_totals = lambda do |reminders|
+    estimated = reminders.select(&:estimate_hours)
+    [ estimated.size,
+      estimated.sum { |r| r.estimate_hours.to_f }.round(2),
+      estimated.sum { |r| [ r.estimate_hours.to_f - r.hours_spent, 0 ].max }.round(2) ]
+  end
+  hours = ->(v) { "#{format('%g', v)} #{v == 1 ? 'hour' : 'hours'}" }
 %>
 
 <div class="w-full max-w-5xl mx-auto">
@@ -26,6 +36,10 @@
     <%= pluralize(@total, "open reminder") %>. Important = priority <%= Reminder::IMPORTANT_AT %>+.
     Urgent = time critical, overdue or due within <%= Reminder::URGENT_WITHIN_DAYS %> days.
   </p>
+  <% estimated_count, total, remaining = time_totals.call(@quadrants.values.flatten) %>
+  <% if estimated_count.positive? %>
+    <p class="font-medium -mt-4 mb-6" id="matrix_totals">Time Remaining: <%= format("%g", remaining) %> of <%= hours.call(total) %></p>
+  <% end %>
 
   <div class="md:grid md:grid-cols-[1.5rem_1fr_1fr] md:gap-3">
     <%# column labels %>
@@ -46,7 +60,13 @@
               <h2 class="font-bold text-base leading-tight"><%= title %></h2>
               <div class="text-xs text-gray-500"><%= hint %></div>
             </div>
-            <span class="text-xs text-gray-500 whitespace-nowrap">Qty: <%= items.size %></span>
+            <% estimated_count, total, remaining = time_totals.call(items) %>
+            <div class="text-xs text-gray-500 text-right whitespace-nowrap">
+              <div>Qty: <%= items.size %> · Est: <%= hours.call(total) %></div>
+              <% if estimated_count.positive? %>
+                <div>Time Remaining: <%= format("%g", remaining) %> of <%= hours.call(total) %></div>
+              <% end %>
+            </div>
           </div>
           <% if items.any? %>
             <ul class="list-none pl-0 space-y-2 max-h-96 overflow-y-auto">

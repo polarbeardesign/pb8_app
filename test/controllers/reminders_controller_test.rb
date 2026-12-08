@@ -174,6 +174,26 @@ class RemindersControllerTest < ActionDispatch::IntegrationTest
     assert_not @reminder.reload.completed?
   end
 
+  test "matrix totals estimates and time remaining per quadrant" do
+    Reminder.delete_all
+    t = tasks(:one)
+    a = Reminder.create!(task: t, title: "A", importance: 9, time_critical: true, estimate_hours: 10, completed: false)
+    b = Reminder.create!(task: t, title: "B", importance: 9, time_critical: true, estimate_hours: 4, completed: false)
+    Reminder.create!(task: t, title: "No estimate", importance: 9, time_critical: true, completed: false)
+    start = Time.current - 1.day
+    WorkPeriod.create!(task: t, reminder: a, start_time: start, end_time: start + 4.hours)
+    WorkPeriod.create!(task: t, reminder: b, start_time: start, end_time: start + 6.hours) # over estimate
+
+    Reminder.create!(task: t, title: "Later", importance: 1, estimate_hours: 2, completed: false)
+
+    get matrix_reminders_url
+    assert_select "#matrix_totals", text: "Time Remaining: 8 of 16 hours"
+    assert_select "#quadrant_do div", text: "Qty: 3 · Est: 14 hours"
+    assert_select "#quadrant_do div", text: "Time Remaining: 6 of 14 hours"
+    assert_select "#quadrant_schedule div", text: "Qty: 0 · Est: 0 hours"
+    assert_select "#quadrant_schedule div", text: /Time Remaining/, count: 0
+  end
+
   test "inline priority change on the list returns to the list" do
     patch reminder_url(@reminder), params: { inline: "list", reminder: { importance: 3 } }
     assert_redirected_to reminders_url
