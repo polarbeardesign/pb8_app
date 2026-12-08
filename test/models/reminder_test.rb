@@ -87,19 +87,20 @@ class ReminderTest < ActiveSupport::TestCase
   end
 
   test "quadrant sorts by importance and urgency" do
-    r = Reminder.new(importance: 8, due: Date.current + 3)
+    r = Reminder.new(importance: 8, time_critical: true, due: Date.current + 3)
     assert_equal :do, r.quadrant
-    r.due = Date.current + 30
+    r.due = Date.current + 90 # time critical but months out
     assert_equal :schedule, r.quadrant
     r.due = nil
-    r.time_critical = true
+    assert_equal :schedule, r.quadrant
+    r.due = Date.current - 2 # overdue
     assert_equal :do, r.quadrant
     r.importance = 3
     assert_equal :delegate, r.quadrant
-    r.time_critical = false
-    assert_equal :eliminate, r.quadrant
-    r.due = Date.current - 2 # overdue counts as urgent
+    r.time_critical = false # the due date alone makes it urgent
     assert_equal :delegate, r.quadrant
+    r.due = Date.current + 30
+    assert_equal :eliminate, r.quadrant
   end
 
   test "importance threshold is 6" do
@@ -108,7 +109,7 @@ class ReminderTest < ActiveSupport::TestCase
   end
 
   test "urgency window is 7 days inclusive" do
-    assert Reminder.new(importance: 5, due: Date.current + 7).urgent?
-    assert_not Reminder.new(importance: 5, due: Date.current + 8).urgent?
+    assert Reminder.new(importance: 5, time_critical: true, due: Date.current + 7).urgent?
+    assert_not Reminder.new(importance: 5, time_critical: true, due: Date.current + 8).urgent?
   end
 end

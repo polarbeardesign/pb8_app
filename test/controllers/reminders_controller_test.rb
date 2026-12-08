@@ -177,9 +177,9 @@ class RemindersControllerTest < ActionDispatch::IntegrationTest
   test "matrix totals estimates and time remaining per quadrant" do
     Reminder.delete_all
     t = tasks(:one)
-    a = Reminder.create!(task: t, title: "A", importance: 9, time_critical: true, estimate_hours: 10, completed: false)
-    b = Reminder.create!(task: t, title: "B", importance: 9, time_critical: true, estimate_hours: 4, completed: false)
-    Reminder.create!(task: t, title: "No estimate", importance: 9, time_critical: true, completed: false)
+    a = Reminder.create!(task: t, title: "A", importance: 9, time_critical: true, due: Date.current, estimate_hours: 10, completed: false)
+    b = Reminder.create!(task: t, title: "B", importance: 9, time_critical: true, due: Date.current, estimate_hours: 4, completed: false)
+    Reminder.create!(task: t, title: "No estimate", importance: 9, time_critical: true, due: Date.current, completed: false)
     start = Time.current - 1.day
     WorkPeriod.create!(task: t, reminder: a, start_time: start, end_time: start + 4.hours)
     WorkPeriod.create!(task: t, reminder: b, start_time: start, end_time: start + 6.hours) # over estimate
@@ -268,9 +268,9 @@ class RemindersControllerTest < ActionDispatch::IntegrationTest
   test "matrix places open reminders in the right quadrants" do
     Reminder.delete_all
     t = tasks(:one)
-    Reminder.create!(task: t, title: "Do me now", importance: 9, due: Date.current + 1, completed: false)
+    Reminder.create!(task: t, title: "Do me now", importance: 9, time_critical: true, due: Date.current + 1, completed: false)
     Reminder.create!(task: t, title: "Plan me", importance: 8, due: Date.current + 60, completed: false)
-    Reminder.create!(task: t, title: "Quick one", importance: 2, time_critical: true, completed: false)
+    Reminder.create!(task: t, title: "Quick one", importance: 2, time_critical: true, due: Date.current, completed: false)
     Reminder.create!(task: t, title: "Someday", importance: 1, completed: false)
     Reminder.create!(task: t, title: "Already done", importance: 9, due: Date.current, completed: true)
     get matrix_reminders_url

@@ -34,7 +34,7 @@
   </div>
   <p class="text-sm text-gray-500 mb-6">
     <%= pluralize(@total, "open reminder") %>. Important = priority <%= Reminder::IMPORTANT_AT %>+.
-    Urgent = time critical, overdue or due within <%= Reminder::URGENT_WITHIN_DAYS %> days.
+    Urgent = overdue or due within <%= Reminder::URGENT_WITHIN_DAYS %> days.
   </p>
   <% estimated_count, total, remaining = time_totals.call(@quadrants.values.flatten) %>
   <% if estimated_count.positive? %>

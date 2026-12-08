@@ -40,7 +40,7 @@ class Reminder < ApplicationRecord
     "#{format('%g', hours)} #{hours == 1 ? 'hr' : 'hrs'}"
   end
 
-  # Eisenhower matrix: important = priority 6+, urgent = time critical, overdue or due within a week
+  # Eisenhower matrix: important = priority 6+, urgent = overdue or due within a week
   IMPORTANT_AT = 6
   URGENT_WITHIN_DAYS = 7
 
@@ -49,7 +49,7 @@ class Reminder < ApplicationRecord
   end
 
   def urgent?
-    time_critical? || (due.present? && due <= Date.current + URGENT_WITHIN_DAYS)
+    due.present? && due <= Date.current + URGENT_WITHIN_DAYS
   end
 
   def quadrant
