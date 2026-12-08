@@ -16,7 +16,6 @@
   spent = r.hours_spent
   est = r.estimate_hours&.to_f
   over = est && spent > est
-  pct = est && est.positive? ? [ (spent / est * 100).round, 100 ].min : 0
   hrs = ->(v) { "#{format('%g', v)} #{v == 1 ? 'hr' : 'hrs'}" }
 %>
 
@@ -64,9 +63,7 @@
         <span class="font-medium <%= "text-red-600" if over %>"><%= spent.positive? ? "#{hrs.call(spent)} of #{hrs.call(est)}" : "Not started · #{hrs.call(est)} estimated" %></span>
         <% if spent.positive? %><span class="text-gray-500"><%= over ? "#{hrs.call((spent - est).round(1))} over" : "#{hrs.call((est - spent).round(1))} left" %></span><% end %>
       </div>
-      <div class="h-2 rounded-full bg-gray-200 dark:bg-gray-700 overflow-hidden" role="progressbar" aria-valuenow="<%= pct %>" aria-valuemin="0" aria-valuemax="100">
-        <div class="h-full rounded-full <%= over ? "bg-red-500" : (pct >= 80 ? "bg-amber-500" : "bg-green-500") %>" style="width: <%= pct %>%"></div>
-      </div>
+      <%= render "time_bar", spent: spent, est: est %>
     <% elsif spent.positive? %>
       <p class="text-sm font-medium"><%= hrs.call(spent) %> spent <span class="text-gray-500 font-normal">· no estimate</span></p>
     <% else %>

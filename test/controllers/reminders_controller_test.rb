@@ -194,6 +194,21 @@ class RemindersControllerTest < ActionDispatch::IntegrationTest
     assert_select "#quadrant_schedule div", text: /Time Remaining/, count: 0
   end
 
+  test "matrix cards show a mini time bar" do
+    Reminder.delete_all
+    t = tasks(:one)
+    part = Reminder.create!(task: t, title: "Part done", importance: 9, estimate_hours: 4, completed: false)
+    none = Reminder.create!(task: t, title: "Nothing logged", importance: 9, completed: false)
+    start = Time.current - 1.day
+    WorkPeriod.create!(task: t, reminder: part, start_time: start, end_time: start + 1.hour)
+
+    get matrix_reminders_url
+    card = "li##{ActionView::RecordIdentifier.dom_id(part, :matrix)}"
+    assert_select "#{card} [role=progressbar][aria-valuenow='25']"
+    assert_select "#{card} .time-mini", text: /1 of 4 hours/
+    assert_select "li##{ActionView::RecordIdentifier.dom_id(none, :matrix)} .time-mini", count: 0
+  end
+
   test "inline priority change on the list returns to the list" do
     patch reminder_url(@reminder), params: { inline: "list", reminder: { importance: 3 } }
     assert_redirected_to reminders_url

@@ -76,6 +76,18 @@
                     <div class="min-w-0 flex-1">
                       <div class="text-[11px] text-gray-400 truncate"><%= r.task_label %></div>
                       <%= link_to r.title, reminder_path(r), class: "font-medium leading-snug hover:underline break-words" %>
+                      <% spent = r.hours_spent %>
+                      <% est = r.estimate_hours&.to_f %>
+                      <% if est || spent.positive? %>
+                        <div class="mt-1 time-mini">
+                          <% if est %>
+                            <%= render "time_bar", spent: spent, est: est, height: "h-1" %>
+                          <% end %>
+                          <div class="text-[11px] mt-0.5 <%= est && spent > est ? "text-red-600 font-medium" : "text-gray-500" %>">
+                            <%= est ? "#{format('%g', spent)} of #{hours.call(est)}" : "#{hours.call(spent)} spent · no estimate" %>
+                          </div>
+                        </div>
+                      <% end %>
                     </div>
                     <%= render "priority", reminder: r, inline: "matrix" %>
                   </div>
